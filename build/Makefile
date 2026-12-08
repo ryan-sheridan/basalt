@@ -59,4 +59,4 @@ clean:
 	rm -f $(IMG_NAME)
 
 run: build
-	qemu-system-arm -m 1024 -M raspi2b -serial stdio -kernel $(IMG_NAME)
+	qemu-system-arm -m 1024 -M raspi2b -display none -serial stdio -kernel $(IMG_NAME)

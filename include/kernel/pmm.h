@@ -4,7 +4,6 @@
 
 extern uint8_t __end[];
 
-
 void pmm_init(void);
 void *pmm_alloc_frame(void);
 void pmm_free_frame(void *addr);

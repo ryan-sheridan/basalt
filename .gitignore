@@ -6,6 +6,9 @@ build/
 # clangd index cache
 .cache/
 
+# clang-format config (local only)
+.clang-format
+
 # Compiled objects and binaries
 *.o
 *.d

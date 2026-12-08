@@ -13,6 +13,18 @@ _start:
     // 0x8000 is the address the kernel is read from
     mov sp, #0x8000
 
+    // give each mode its own stack
+    // TODO: stackguard / ABT on write to protected page
+    cps #0x1b               // UND mode
+    mov sp, #0x400
+    cps #0x17               // ABT mode
+    mov sp, #0x800
+    cps #0x12               // IRQ mode
+    mov sp, #0xc00
+    cps #0x11               // FIQ mode
+    mov sp, #0x1000
+    cps #0x13               // back to SVC (kernel) mode
+
     // we nede to define these later when we work with linker (c runtime stuff)
     // C global variables live here, so we need to 0 them out
     ldr r4, =__bss_start
