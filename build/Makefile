@@ -58,5 +58,9 @@ clean:
 	rm -rf $(OBJ_DIR)
 	rm -f $(IMG_NAME)
 
+cdb:
+	@CC="$(CC)" CPU="$(CPU)" python3 ../tools/gen_compile_commands.py
+
 run: build
-	qemu-system-arm -m 1024 -M raspi2b -display none -serial stdio -kernel $(IMG_NAME)
+	# qemu-system-arm -m 1024 -M raspi2b -display none -serial stdio -kernel $(IMG_NAME)
+	qemu-system-arm -m 1024 -M raspi2b -serial stdio -kernel $(IMG_NAME)
