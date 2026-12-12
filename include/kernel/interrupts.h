@@ -17,24 +17,31 @@
 	 (IRQ_IS_GPU1(num) && ((1 << (num)) & regs->irq_gpu_pending1)))
 #define NUM_IRQS 72
 
+// fault types
+
+#define DFSR_ALIGNMENT_FAULT 0x01
+
 __inline__ int INTERRUPTS_ENABLED(void)
 {
 	int res;
 	__asm__ __volatile__("mrs %[res], CPSR" : [res] "=r"(res)::);
-	return ((res >> 7) & 1) == 0; // if bit 7 is clear, interrupts are enabled
+	return ((res >> 7) & 1) ==
+	       0; // if bit 7 is clear, interrupts are enabled
 }
 
 __inline__ void ENABLE_INTERRUPTS(void)
 {
 	if (!INTERRUPTS_ENABLED()) {
-		__asm__ __volatile__("cpsie i"); // change processor state interrupts enable IRQ
+		__asm__ __volatile__(
+			"cpsie i"); // change processor state interrupts enable IRQ
 	}
 }
 
 __inline__ void DISABLE_INTERRUPTS(void)
 {
 	if (INTERRUPTS_ENABLED()) {
-		__asm__ __volatile__("cpsid i"); // change processor state interrupts disable IRQ
+		__asm__ __volatile__(
+			"cpsid i"); // change processor state interrupts disable IRQ
 	}
 }
 

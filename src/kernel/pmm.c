@@ -4,7 +4,7 @@
 // hardcoded for raspi2b
 #define FRAME_SIZE 4096
 #define TOTAL_FRAMES 262144 // 1GB / 4KB
-#define PAGE_ALIGN_UP(addr) (((addr) + FRAME_SIZE - 1) & ~(FRAME_SIZE - 1))
+#define FRAME_ALIGN_UP(addr) (((addr) + FRAME_SIZE - 1) & ~(FRAME_SIZE - 1))
 
 static uint32_t *bitmap;
 static uint32_t total_frames;
@@ -31,7 +31,7 @@ void pmm_init(void)
 	// reserved_end = 0 - __end + bitmap_bytes
 	uint32_t reserved_end = (uint32_t)__end + bitmap_bytes;
 	reserved_end =
-		PAGE_ALIGN_UP(reserved_end); // snap up a whole frame boundary
+		FRAME_ALIGN_UP(reserved_end); // snap up a whole frame boundary
 
 	// convert the bytes to frames 0x12000 / 4096 = 18
 	uint32_t end_frame = reserved_end / FRAME_SIZE;

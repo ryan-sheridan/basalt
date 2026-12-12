@@ -70,11 +70,12 @@ void uart_init()
 	mmio_write(GPPUD, 0x00000000); // pins should be disabled
 	delay(150);		       // q? why are we sleeping
 	mmio_write(GPPUDCLK0,
-		   (1 << 14) | (1 << 15)); // what pins are being disabled
+		   (1 << 14) | (1 << 15)); // what pins are being enabled
 	delay(150);
 
-	// whole thing takes affect
+	// whole thing takes affect, disable everything again
 	// if we actually want to use GPIO later we will come back here i guess
+	// the reason why we do this is because we want to ensure these registers are in a known state, otherwise we wont know what a 0 or a 1 is
 	mmio_write(GPPUDCLK0, 0x00000000);
 
 	// interrupt clear reg, clear all pending interrupts from UART hardware

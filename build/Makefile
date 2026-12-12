@@ -12,7 +12,7 @@ else
 	CPU = cortex-a7
 endif
 
-CFLAGS= -mcpu=$(CPU) -fpic -ffreestanding $(DIRECTIVES)
+CFLAGS= -mcpu=$(CPU) -fpic -ffreestanding -mno-unaligned-access $(DIRECTIVES)
 
 ifeq ($(DEBUG),1)
 	CFLAGS += -DOS_TARGET_QEMU -g
@@ -63,4 +63,8 @@ cdb:
 
 run: build
 	# qemu-system-arm -m 1024 -M raspi2b -display none -serial stdio -kernel $(IMG_NAME)
+ifeq ($(DEBUG),1)
+	qemu-system-arm -m 1024 -M raspi2b -display none -serial stdio -kernel $(IMG_NAME) -S -gdb tcp::1234
+else
 	qemu-system-arm -m 1024 -M raspi2b -serial stdio -kernel $(IMG_NAME)
+endif

@@ -77,10 +77,13 @@ void irq_handler(void)
 	for (int j = 0; j < NUM_IRQS; j++) {
 		// if the interrupt is pending and there is a handler, run it
 		if (IRQ_IS_PENDING(interrupt_regs, j) && (handlers[j] != 0)) {
+			// 2 lines removed because i have not implemented nesting in irq_handler_asm_wrapper, asm too confusing for now
+			// https://support.arm.com/documentation/den0013/0400/Interrupt-Handling/Assigning-interrupts/Nested-interrupt-handling
+			// ENABLE_INTERRUPTS();
+			// DISABLE_INTERRUPTS();
+
 			clearers[j](); // clear the source FIRST (or it stays pending)
-			ENABLE_INTERRUPTS(); // allow nesting: a new IRQ can preempt this one
 			handlers[j]();
-			DISABLE_INTERRUPTS();
 			return; // one IRQ per invocation; leftovers re-enter us
 		}
 	}
@@ -101,7 +104,26 @@ void __attribute__((interrupt("ABORT"))) prefetch_abort_handler(void)
 }
 void __attribute__((interrupt("ABORT"))) data_abort_handler(void)
 {
-	kprintf("DATA ABORT HANDLER\r\n");
+	uint32_t dfsr;
+	char *abort_type;
+
+	__asm__ volatile("MRC p15, 0, %0, c5, c0, 0" : "=r"(dfsr));
+
+	uint32_t fs = ((dfsr >> 6) & 0x10) | (dfsr & 0x0F);
+
+	switch (fs) {
+	case DFSR_ALIGNMENT_FAULT:
+		abort_type = "DFSR_ALIGNMENT_FAULT\0";
+		break;
+	default:
+		abort_type = "UNKNOWN\0";
+	}
+
+	kprintf("DATA ABORT HANDLER:\n"
+		"\tABORT TYPE: %s\n"
+		"\tDFSR: 0x%x\n"
+		"\tFS: 0x%x\r\n",
+		abort_type, dfsr, fs);
 	while (1)
 		;
 }

@@ -2,6 +2,7 @@
 #include <kernel/pmm.h>
 #include <kernel/interrupts.h>
 #include <kernel/timer.h>
+#include <kernel/mailbox.h>
 
 void kernel_main(uint32_t r0, uint32_t r1, uint32_t atags)
 {
@@ -17,6 +18,8 @@ void kernel_main(uint32_t r0, uint32_t r1, uint32_t atags)
 	interrupts_init();
 	timer_init();
 	timer_set(1000000); // fire in 1 second
+
+	mailbox_init();
 
 	while (1) {
 		uart_putc(uart_getc());
