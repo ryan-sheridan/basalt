@@ -4,6 +4,7 @@
 #include <kernel/peripheral.h>
 #include <common/stdlib.h>
 #include <stdbool.h>
+#include <kernel/timer.h>
 
 typedef struct {
 	uint32_t read;
@@ -57,7 +58,7 @@ static uint32_t mailbox_read(uint8_t channel)
 	}
 }
 
-#define TAG_OFFSET_WORDS 2 // after size + code
+#define TAG_OFFSET_WORDS 2			// after size + code
 #define MSG_HEADER_WORDS (TAG_OFFSET_WORDS + 1) // + tag id
 
 bool mailbox_process(mailbox_tag *tag, uint32_t tag_size)
@@ -75,6 +76,8 @@ bool mailbox_process(mailbox_tag *tag, uint32_t tag_size)
 		RPI_FIRMWARE_PROPERTY_END;
 
 	mailbox_write(MAIL_TAGS, (uint32_t)(void *)prop_msg_buf);
+
+        udelay(1000);
 
 	mailbox_read(MAIL_TAGS);
 

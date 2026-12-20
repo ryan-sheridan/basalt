@@ -2,6 +2,7 @@
 #define MAILBOX_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 #define PROP_MSG_BUF_SIZE 0x2000
 
@@ -46,5 +47,9 @@ typedef enum {
 	RPI_FIRMWARE_CLOCK_ARM = 3,
 	RPI_FIRMWARE_CLOCK_CORE = 4
 } rpi_firmware_clock_id;
+
+bool mailbox_process(mailbox_tag *tag, uint32_t tag_size);
+bool mailbox_generic_command(uint32_t tag_id, uint32_t id, uint32_t *value);
+uint32_t mailbox_clock_rate(rpi_firmware_clock_id clk);
 
 #endif // !MAILBOX_H

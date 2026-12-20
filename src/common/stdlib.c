@@ -1,4 +1,5 @@
 #include <common/stdlib.h>
+#include <kernel/kerio.h>
 
 // https://jsandler18.github.io/
 
@@ -72,7 +73,7 @@ void *memcpy(void *dest, const void *src,
 	uint8_t *bdest = (uint8_t *)dest;
 	uint8_t *bsrc = (uint8_t *)src;
 
-	for (int i = 0; i < n; i++) {
+	for (uint32_t i = 0; i < n; i++) {
 		bdest[i] = bsrc[i];
 	}
 
