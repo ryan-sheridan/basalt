@@ -38,3 +38,5 @@ Thumbs.db
 
 .ignore
 .rgignore
+
+.tmp_fmt

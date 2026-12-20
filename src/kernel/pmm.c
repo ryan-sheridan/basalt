@@ -1,3 +1,4 @@
+#include "kerio.h"
 #include <kernel/pmm.h>
 #include <kernel/uart.h>
 
@@ -19,6 +20,7 @@ static void mark_used(uint32_t f)
 
 void pmm_init(void)
 {
+	LOG("Initializing physical memory manager");
 	bitmap_bytes = TOTAL_FRAMES / 8;
 	bitmap = (uint32_t *)__end; // address who is supplied by the linker
 	total_frames = TOTAL_FRAMES;
@@ -39,6 +41,8 @@ void pmm_init(void)
 	// looping in frame numbers
 	for (uint32_t f = 0; f < end_frame; f++)
 		mark_used(f);
+
+	LOG("Physical memory manager initialized");
 }
 
 // find the first deallocated frame and return the address

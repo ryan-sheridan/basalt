@@ -7,8 +7,7 @@ static timer_registers_t *timer_regs;
 // runs on the kernel stack, via irq_handler dispatch, IRQs re-enabled
 static void timer_irq_handler(void)
 {
-	kprintf("timeout :)\r\n");
-	timer_set(3000000); // re-arm: fire again in 3 seconds
+	LOG("Timer interrupt recieved");
 }
 
 static void timer_irq_clearer(void)
@@ -20,9 +19,11 @@ static void timer_irq_clearer(void)
 
 void timer_init(void)
 {
+	LOG("Initializing system timer");
 	timer_regs = (timer_registers_t *)SYSTEM_TIMER_BASE;
 	register_irq_handler(SYSTEM_TIMER_1, timer_irq_handler,
 			     timer_irq_clearer);
+	LOG("Timer IRQ handler registered");
 }
 
 // timer1 fires when counter_low reaches timer1 (1 tick = 1 usec)
