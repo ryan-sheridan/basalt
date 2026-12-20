@@ -7,11 +7,11 @@
 #include <kernel/timer.h>
 
 typedef struct {
-	uint32_t read;
-	uint32_t res[5];
-	uint32_t status;
-	uint32_t config;
-	uint32_t write;
+	volatile uint32_t read;
+	volatile uint32_t res[5];
+	volatile uint32_t status;
+	volatile uint32_t config;
+	volatile uint32_t write;
 } mailbox_regs;
 
 static mailbox_regs *mailbox_base(void)
@@ -44,22 +44,35 @@ static void mailbox_write(uint8_t channel, uint32_t data)
 	mailbox_base()->write = ((data & 0xFFFFFFF0) | (channel & 0xF));
 }
 
+static bool mailbox_wait_for_data(void) {
+        for(int spins = 0; spins < 10000000; spins++) {
+                if(!(mailbox_base()->status & MAILBOX_EMPTY))
+                        return true;
+        }
+        return false;
+}
+
 static uint32_t mailbox_read(uint8_t channel)
 {
 	while (1) {
-		while (mailbox_base()->status & MAILBOX_EMPTY)
-			;
+                if(!mailbox_wait_for_data()) {
+                        LOG("mailbox: timeout waiting for reply");
+                        return 0;
+                }
+
 		uint32_t data = mailbox_base()->read;
 		uint8_t read_channel = (uint8_t)(data & 0xF);
 
-		if (read_channel == channel) {
-			return data & 0xFFFFFFF0;
-		}
+		if (read_channel != channel)
+			continue;
+
+		return data & 0xFFFFFFF0;
 	}
 }
 
 #define TAG_OFFSET_WORDS 2			// after size + code
 #define MSG_HEADER_WORDS (TAG_OFFSET_WORDS + 1) // + tag id
+#define BUS_ADDR(p) (((uint32_t)(p) & ~0xC0000000u) | 0x40000000u)
 
 bool mailbox_process(mailbox_tag *tag, uint32_t tag_size)
 {
@@ -75,9 +88,11 @@ bool mailbox_process(mailbox_tag *tag, uint32_t tag_size)
 	prop_msg_buf[(tag_size + header_size_bytes) / 4 - 1] =
 		RPI_FIRMWARE_PROPERTY_END;
 
-	mailbox_write(MAIL_TAGS, (uint32_t)(void *)prop_msg_buf);
+	// wait for all writes to finish plz
+	// pain and suffering with 0 code change and different output
+	__asm volatile("dsb sy" ::: "memory");
 
-        udelay(1000);
+	mailbox_write(MAIL_TAGS, BUS_ADDR(prop_msg_buf));
 
 	mailbox_read(MAIL_TAGS);
 
