@@ -22,7 +22,8 @@ void kernel_main(uint32_t r0, uint32_t r1, uint32_t atags)
 	interrupts_init();
 	timer_init();
 
-	init_framebuffer(640, 480, 32);
+	init_framebuffer(SCREEN_WIDTH, SCREEN_HEIGHT, BPP);
+        video_demo();
 
 	LOG("Kernel initialization complete");
 
