@@ -20,7 +20,7 @@ static void mark_used(uint32_t f)
 
 void pmm_init(void)
 {
-	LOG("Initializing physical memory manager");
+	LOG("Initialising physical memory manager");
 	bitmap_bytes = TOTAL_FRAMES / 8;
 	bitmap = (uint32_t *)__end; // address who is supplied by the linker
 	total_frames = TOTAL_FRAMES;

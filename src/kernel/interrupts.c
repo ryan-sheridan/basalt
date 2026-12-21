@@ -51,7 +51,7 @@ void unregister_irq_handler(irq_number_t irq_num)
 
 void interrupts_init(void)
 {
-	LOG("Initializing interrupt handling");
+	LOG("Initialising interrupt handling");
 	// map the interrupt controller (0x3F00B200)
 	interrupt_regs = (interrupt_registers_t *)INTERRUPTS_PENDING;
 

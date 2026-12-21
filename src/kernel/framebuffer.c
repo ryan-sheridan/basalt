@@ -11,6 +11,7 @@ __attribute__((optimize(0))) void video_draw_pixel(uint32_t x, uint32_t y,
 	volatile uint8_t *frame_buffer =
 		(uint8_t *)((fb_req.buff.base | 0x40000000) & ~0xC0000000);
 
+	// pixel offset = (x * bytes per pixel) + (y * pitch)
 	uint32_t pixel_offset = (x * (32 >> 3)) + (y * fb_req.pitch.pitch);
 
 	if (fb_req.depth.bpp == 32) {
@@ -29,17 +30,19 @@ __attribute__((optimize(0))) void video_draw_pixel(uint32_t x, uint32_t y,
 	}
 }
 
-void video_demo(void) {
-        while(1) {
-                for (colour c = 0; c < COLOUR_COUNT; c++) {
-                        for (uint32_t y = 0; y < SCREEN_HEIGHT; y++) {
-                                for (uint32_t x = 0; x < SCREEN_WIDTH; x++) {
-                                        video_draw_pixel(x, y, colours[c]);
-                                }
-                        }
-                        udelay(1000000);
-                }
-        }
+void video_demo(void)
+{
+	while (1) {
+		for (colour c = 0; c < COLOUR_COUNT; c++) {
+			for (uint32_t y = 0; y < SCREEN_HEIGHT; y++) {
+				for (uint32_t x = 0; x < SCREEN_WIDTH; x++) {
+					video_draw_pixel(x, y, colours[c]);
+				}
+			}
+			udelay(1000000);
+			LOG("COLOR SET");
+		}
+	}
 }
 
 void init_framebuffer(uint32_t xres, uint32_t yres, uint32_t bpp)
