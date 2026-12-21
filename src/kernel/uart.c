@@ -58,7 +58,7 @@ enum {
 	UART0_ITIP = (UART0_BASE + 0x84),
 	UART0_ITOP = (UART0_BASE + 0x88),
 	UART0_TDR = (UART0_BASE + 0x8C),
-        TARGET_BAUD_RATE = 115200,
+	TARGET_BAUD_RATE = 115200,
 };
 
 // setting up hardware, consists at setting various configuration flags in registers to get uart actually working
@@ -83,9 +83,9 @@ void uart_init(uint32_t clock_rate)
 	// idk how interrupts work yet
 	mmio_write(UART0_ICR, 0x7FF);
 
-        uint32_t divisor = (clock_rate * 4) / TARGET_BAUD_RATE;
-        uint32_t ibrd = divisor / 64;
-        uint32_t fbrd = ((divisor % 64) + 0);
+	uint32_t divisor = (clock_rate * 4) / TARGET_BAUD_RATE;
+	uint32_t ibrd = divisor / 64;
+	uint32_t fbrd = ((divisor % 64) + 0);
 
 	mmio_write(UART0_IBRD, ibrd);
 	mmio_write(UART0_FBRD, fbrd);

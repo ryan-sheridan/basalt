@@ -1,4 +1,5 @@
-#include "kerio.h"
+#include <kernel/kerio.h>
+#include <kernel/framebuffer.h>
 #include <kernel/uart.h>
 #include <kernel/pmm.h>
 #include <kernel/interrupts.h>
@@ -20,6 +21,8 @@ void kernel_main(uint32_t r0, uint32_t r1, uint32_t atags)
 
 	interrupts_init();
 	timer_init();
+
+	init_framebuffer(640, 480, 32);
 
 	LOG("Kernel initialization complete");
 

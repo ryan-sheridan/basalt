@@ -12,6 +12,8 @@
 #define GPIO_OFFSET 0x200000
 #define EMMC_OFFSET 0x300000
 
+#define BUS_ADDR(p) (((uint32_t)(p) & ~0xC0000000u) | 0x40000000u)
+
 // TODO: uart deserves this file ;(
 
 #endif // !PERIPHERAL_H
