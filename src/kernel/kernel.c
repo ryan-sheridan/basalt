@@ -1,7 +1,9 @@
+#include "kerio.h"
 #include <kernel/uart.h>
 #include <kernel/pmm.h>
 #include <kernel/interrupts.h>
 #include <kernel/timer.h>
+#include <kernel/mailbox.h>
 
 void kernel_main(uint32_t r0, uint32_t r1, uint32_t atags)
 {
@@ -9,14 +11,17 @@ void kernel_main(uint32_t r0, uint32_t r1, uint32_t atags)
 	(void)r1;
 	(void)atags;
 
-	uart_init();
+	uint32_t uart_clock_rate = mailbox_clock_rate(RPI_FIRMWARE_CLOCK_UART);
+	uart_init(uart_clock_rate);
+
 	uart_puts("Hello, kernel World!\r\n");
 
 	pmm_init();
 
 	interrupts_init();
 	timer_init();
-	timer_set(1000000); // fire in 1 second
+
+	LOG("Kernel initialization complete");
 
 	while (1) {
 		uart_putc(uart_getc());

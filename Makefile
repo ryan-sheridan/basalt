@@ -2,7 +2,7 @@
 # (the build Makefile uses paths relative to its own directory,
 # so we cd into build to run it)
 
-.PHONY: all build clean run
+.PHONY: all build clean run cdb
 
 all: build
 
@@ -14,3 +14,6 @@ clean:
 
 run:
 	$(MAKE) -C build run
+
+cdb:
+	$(MAKE) -C build cdb

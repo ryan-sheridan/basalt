@@ -12,7 +12,7 @@ else
 	CPU = cortex-a7
 endif
 
-CFLAGS= -mcpu=$(CPU) -fpic -ffreestanding $(DIRECTIVES)
+CFLAGS= -mcpu=$(CPU) -fpic -ffreestanding -mno-unaligned-access $(DIRECTIVES)
 
 ifeq ($(DEBUG),1)
 	CFLAGS += -DOS_TARGET_QEMU -g
@@ -58,5 +58,13 @@ clean:
 	rm -rf $(OBJ_DIR)
 	rm -f $(IMG_NAME)
 
+cdb:
+	@CC="$(CC)" CPU="$(CPU)" python3 ../tools/gen_compile_commands.py
+
 run: build
-	qemu-system-arm -m 1024 -M raspi2b -display none -serial stdio -kernel $(IMG_NAME)
+	# qemu-system-arm -m 1024 -M raspi2b -display none -serial stdio -kernel $(IMG_NAME)
+ifeq ($(DEBUG),1)
+	qemu-system-arm -m 1024 -M raspi2b -display none -serial stdio -kernel $(IMG_NAME) -S -gdb tcp::1234
+else
+	qemu-system-arm -m 1024 -M raspi2b -serial stdio -kernel $(IMG_NAME)
+endif

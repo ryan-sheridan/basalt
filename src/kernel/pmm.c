@@ -1,10 +1,11 @@
+#include "kerio.h"
 #include <kernel/pmm.h>
 #include <kernel/uart.h>
 
 // hardcoded for raspi2b
 #define FRAME_SIZE 4096
 #define TOTAL_FRAMES 262144 // 1GB / 4KB
-#define PAGE_ALIGN_UP(addr) (((addr) + FRAME_SIZE - 1) & ~(FRAME_SIZE - 1))
+#define FRAME_ALIGN_UP(addr) (((addr) + FRAME_SIZE - 1) & ~(FRAME_SIZE - 1))
 
 static uint32_t *bitmap;
 static uint32_t total_frames;
@@ -19,6 +20,7 @@ static void mark_used(uint32_t f)
 
 void pmm_init(void)
 {
+	LOG("Initializing physical memory manager");
 	bitmap_bytes = TOTAL_FRAMES / 8;
 	bitmap = (uint32_t *)__end; // address who is supplied by the linker
 	total_frames = TOTAL_FRAMES;
@@ -31,7 +33,7 @@ void pmm_init(void)
 	// reserved_end = 0 - __end + bitmap_bytes
 	uint32_t reserved_end = (uint32_t)__end + bitmap_bytes;
 	reserved_end =
-		PAGE_ALIGN_UP(reserved_end); // snap up a whole frame boundary
+		FRAME_ALIGN_UP(reserved_end); // snap up a whole frame boundary
 
 	// convert the bytes to frames 0x12000 / 4096 = 18
 	uint32_t end_frame = reserved_end / FRAME_SIZE;
@@ -39,6 +41,8 @@ void pmm_init(void)
 	// looping in frame numbers
 	for (uint32_t f = 0; f < end_frame; f++)
 		mark_used(f);
+
+	LOG("Physical memory manager initialized");
 }
 
 // find the first deallocated frame and return the address

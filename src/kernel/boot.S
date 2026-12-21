@@ -2,7 +2,18 @@
 
 .global _start
 
+// on real hardware, rpi2b drops us into HYP mode, cps #0x13 does not work
 _start:
+    mrs     r0, cpsr
+    and     r0, r0, #0x1f
+    cmp     r0, #0x1a           // are we in hyp mode?
+    bne     not_hyp
+    mov     r0, #0xd3           // svc mode, IRQ+FIQ masked
+    msr     spsr_cxsf, r0
+    adr     r1, not_hyp
+    msr     ELR_hyp, r1         // ELR_hyp = not_hyp
+    eret
+not_hyp:
     // stop 3 out of 4 cores (single core os)
     mrc p15, #0, r1, c0, c0, #5
     and r1, r1, #3

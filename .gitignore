@@ -35,3 +35,8 @@ compile_commands.json
 Thumbs.db
 
 .clangd
+
+.ignore
+.rgignore
+
+.tmp_fmt

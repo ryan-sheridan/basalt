@@ -1,4 +1,5 @@
 #include <common/stdlib.h>
+#include <kernel/kerio.h>
 
 // https://jsandler18.github.io/
 
@@ -64,4 +65,17 @@ char *itoa(int num, int base) // int to ascii
 	}
 
 	return intbuf;
+}
+
+void *memcpy(void *dest, const void *src,
+	     uint32_t n) // move specified number of bytes from src to dest
+{
+	uint8_t *bdest = (uint8_t *)dest;
+	uint8_t *bsrc = (uint8_t *)src;
+
+	for (uint32_t i = 0; i < n; i++) {
+		bdest[i] = bsrc[i];
+	}
+
+	return dest;
 }
