@@ -44,21 +44,22 @@ static void mailbox_write(uint8_t channel, uint32_t data)
 	mailbox_base()->write = ((data & 0xFFFFFFF0) | (channel & 0xF));
 }
 
-static bool mailbox_wait_for_data(void) {
-        for(int spins = 0; spins < 10000000; spins++) {
-                if(!(mailbox_base()->status & MAILBOX_EMPTY))
-                        return true;
-        }
-        return false;
+static bool mailbox_wait_for_data(void)
+{
+	for (int spins = 0; spins < 10000000; spins++) {
+		if (!(mailbox_base()->status & MAILBOX_EMPTY))
+			return true;
+	}
+	return false;
 }
 
 static uint32_t mailbox_read(uint8_t channel)
 {
 	while (1) {
-                if(!mailbox_wait_for_data()) {
-                        LOG("mailbox: timeout waiting for reply");
-                        return 0;
-                }
+		if (!mailbox_wait_for_data()) {
+			LOG("mailbox: timeout waiting for reply");
+			return 0;
+		}
 
 		uint32_t data = mailbox_base()->read;
 		uint8_t read_channel = (uint8_t)(data & 0xF);
@@ -72,7 +73,6 @@ static uint32_t mailbox_read(uint8_t channel)
 
 #define TAG_OFFSET_WORDS 2			// after size + code
 #define MSG_HEADER_WORDS (TAG_OFFSET_WORDS + 1) // + tag id
-#define BUS_ADDR(p) (((uint32_t)(p) & ~0xC0000000u) | 0x40000000u)
 
 bool mailbox_process(mailbox_tag *tag, uint32_t tag_size)
 {
